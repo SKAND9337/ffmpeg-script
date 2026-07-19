@@ -1,17 +1,91 @@
 #include <cstdlib>
+#include <algorithm>
+#include <array>
 #include <print>
 #include <iostream>
 #include <string>
+#include <string_view>
+
+struct Rgb {
+    int red;
+    int green;
+    int blue;
+};
+
+Rgb rainbowColor(std::size_t column, std::size_t width) {
+    constexpr std::array<Rgb, 7> colors = {{
+        {255, 0, 0},       // red
+        {255, 127, 0},     // orange
+        {255, 255, 0},     // yellow
+        {0, 255, 0},       // green
+        {0, 255, 255},     // cyan
+        {0, 0, 255},       // blue
+        {148, 0, 211}      // violet
+    }};
+
+    if (width <= 1 || column >= width - 1) {
+        return colors.back();
+    }
+
+    const double position =
+        static_cast<double>(column) / static_cast<double>(width - 1) * 6.0;
+    const std::size_t segment = std::min(
+        static_cast<std::size_t>(position), colors.size() - 2);
+    const double blend = position - static_cast<double>(segment);
+
+    return {
+        static_cast<int>(colors[segment].red +
+                         (colors[segment + 1].red - colors[segment].red) * blend),
+        static_cast<int>(colors[segment].green +
+                         (colors[segment + 1].green - colors[segment].green) * blend),
+        static_cast<int>(colors[segment].blue +
+                         (colors[segment + 1].blue - colors[segment].blue) * blend)
+    };
+}
+
+void printRainbow(std::string_view art) {
+    std::size_t logoWidth = 0;
+    std::size_t currentLineWidth = 0;
+    for (const char character : art) {
+        if (character == '\n') {
+            logoWidth = std::max(logoWidth, currentLineWidth);
+            currentLineWidth = 0;
+        } else {
+            ++currentLineWidth;
+        }
+    }
+    logoWidth = std::max(logoWidth, currentLineWidth);
+
+    std::size_t column = 0;
+    for (const char character : art) {
+        if (character == '\n') {
+            std::cout << '\n';
+            column = 0;
+            continue;
+        }
+
+        if (character != ' ') {
+            const Rgb color = rainbowColor(column, logoWidth);
+            std::cout << "\033[38;2;" << color.red << ';' << color.green << ';'
+                      << color.blue << 'm' << character;
+        } else {
+            std::cout << character;
+        }
+        ++column;
+    }
+
+    std::cout << "\033[0m\n";
+}
 
 void logo(){
-    std::cout<< "\033[32m" << R"( 
+    printRainbow(R"( 
  _____ _____ _      ____  _____ _____    ____  ____  ____  _  ____  _____ 
 /   _//   _// \__/|/  __\/  __//  __/   / ___\/   _\/  __\/ \/  __\/__ __\
 |  __\|  __\| |\/|||  \/||  \  | |  _   |    \|  /  |  \/|| ||  \/|  / \  
 | |   | |   | |  |||  __/|  /_ | |_//   \___ ||  \__|    /| ||  __/  | |  
 \_/   \_/   \_/  \|\_/   \____\\____\   \____/\____/\_/\_\\_/\_/     \_/  
-                                                                         
-)" << '\n';
+                          
+ )");
 }
 
 int main(){
