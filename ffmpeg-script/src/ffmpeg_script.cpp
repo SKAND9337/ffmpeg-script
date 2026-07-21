@@ -1,17 +1,13 @@
-#include <cstdlib>
-#include <algorithm>
-#include <array>
 #include <print>
 #include <iostream>
 #include <string>
-#include <string_view>
+#include <array>
 
 struct Rgb {
     int red;
     int green;
     int blue;
 };
-
 Rgb rainbowColor(std::size_t column, std::size_t width) {
     constexpr std::array<Rgb, 7> colors = {{
         {255, 0, 0},       // red
@@ -42,7 +38,6 @@ Rgb rainbowColor(std::size_t column, std::size_t width) {
                          (colors[segment + 1].blue - colors[segment].blue) * blend)
     };
 }
-
 void printRainbow(std::string_view art) {
     std::size_t logoWidth = 0;
     std::size_t currentLineWidth = 0;
@@ -81,7 +76,7 @@ void logo(){
     printRainbow(R"( 
  _____ _____ _      ____  _____ _____    ____  ____  ____  _  ____  _____ 
 /   _//   _// \__/|/  __\/  __//  __/   / ___\/   _\/  __\/ \/  __\/__ __\
-|  __\|  __\| |\/|||  \/||  \  | |  _   |    \|  /  |  \/|| ||  \/|  / \  
+|  __\|  __\| |\/|||  \/||  \  | |  _ . |    \|  /  |  \/|| ||  \/|  / \  
 | |   | |   | |  |||  __/|  /_ | |_//   \___ ||  \__|    /| ||  __/  | |  
 \_/   \_/   \_/  \|\_/   \____\\____\   \____/\____/\_/\_\\_/\_/     \_/  
                           
@@ -95,12 +90,12 @@ int main(){
 
     //Path variables for input and output files
     std::string inputPath, outputPath;
-    std::print("Input File Path (Please use quotes if your file has spaces): ");
+    std::print("Enter File Path: ");
     std::getline(std::cin,inputPath);
     std::cout << std::endl;
     
     do {
-        std::print("Output File NAME-ONLY: ");
+        std::print("Output File (NAME-ONLY): ");
         std::getline(std::cin,outputPath);
 
         if (outputPath.empty()) {
@@ -191,29 +186,38 @@ int main(){
         std::cout << "-----------------------------------------------------------------\n";
     }
 
-    // I will surely get back to this, right?
-    // char confirm = 'n';                      // Additional Filters Logic
-    // std::print("Would you like to see additional filters? (y/N): ");
-    // std::cin >> confirm;
-    // std::cin.ignore();           // Ignore the newline character
-    // if(confirm == 'y' || confirm == 'Y') {
-    //     std::cout << "Additional Filters:\n";
-    //     std::cout << "Enter '1' for Redacting Video\n";
-    //     std::cout << "Enter '2' for Muting Audio\n";
-    //     std::cout << "Enter '3' for Changing FPS\n";
-    //     std::cout << "Enter '4' for Changing Resolution\n";
-    //     std::cout << "Enter '5' for Gaussian Blur\n";
-    //     std::cout << "Enter '6' for Sharpen\n";
-    //     std::cout << "Enter '7' for Vertical Flip\n";
-    //     std::cout << "Enter '8' for Horizontal Flip\n";
-    //     std::print("Enter your choice: ");
-    //     int filterChoice;
-    //     std::cin >> filterChoice;
-    // }
+    // Additional Filters Logic
+    std::string confirm = "n";
+    std::print("Would you like to see additional filter options? (y/N): ");
+    std::cin >> confirm;
+    std::cin.ignore(); // Ignore the newline character left in the input buffer
+    int filterChoice;
+    if(confirm == "y" || confirm == "Y") {
+        std::cout << "Additional Filters:\n";
+        std::cout << "Enter '1' for Redacting Video\n";
+        std::cout << "Enter '2' for Muting Audio\n";
+        std::cout << "Enter '3' for Changing FPS\n";
+        std::cout << "Enter '4' for Changing Resolution\n";
+        std::cout << "Enter '5' for Gaussian Blur\n";
+        std::cout << "Enter '6' for Vertical Flip\n";
+        std::cout << "Enter '7' for Horizontal Flip\n";
+        std::cout << "Enter '8' for Rotating Video\n";
+        std::print("Enter your choice: ");
 
+        std::cin >> filterChoice;
+    }
+    else if(confirm == "n" || confirm == "N") {
+        std::cout << "No additional filters will be applied.\n";
+    }
+    else {
+        std::cout << "Invalid input. No additional filters will be applied.\n";
+    }
+
+    
     //Start building the command string based on user input
     std::string command = "ffmpeg -y -i \"" + inputPath + "\"";
 
+    //BUILDS CODEC BLOCKS
     if (codec == "H.264" || codec == "h.264" || codec == "H264" || codec == "h264") {
         command = command + " -c:v libx264 ";
     }
@@ -227,13 +231,53 @@ int main(){
         command = command + " -c:v copy ";
     }
 
+    //BUILDS CRF BLOCKS
     if (!crf.empty()) {
         command = command + "-crf " + crf + " ";
+    }
+
+    //BUILDS FILTER BLOCKS
+    if (filterChoice == 1) {
+        command = command + "-vn ";
+    }
+    else if (filterChoice == 2) {
+        command = command + "-an ";
+    }
+    else if (filterChoice == 3) {
+        std::print("Enter desired FPS: ");
+        std::string fps;
+        std::cin >> fps;
+        command = command + "-r " + fps + " ";
+    }
+    else if (filterChoice == 4) {
+        std::print("Enter desired resolution (e.g., 1920x1080): ");
+        std::string resolution;
+        std::cin >> resolution;
+        command = command + "-vf "+ "scale=" + resolution + " ";
+    }
+    else if (filterChoice == 5) {
+        std::print("Enter desired blur strength: ");
+        std::string blurStrength;
+        std::cin >> blurStrength;
+        command = command + "-vf " + "gblur=sigma=" + blurStrength + " ";
+    }
+    else if (filterChoice == 6) {
+        command = command + "-vf vflip ";
+    }
+    else if (filterChoice == 7) {
+        command = command + "-vf hflip ";
+    }
+    else if (filterChoice == 8) {
+        std::print("Enter rotation angle in degrees: ");
+        float rotationAngle;
+        std::cin >> rotationAngle;
+        command = command + "-vf " + "rotate=" + std::to_string(rotationAngle * 0.0174532925199433) + " ";
     }
 
     std::print("\033[31m\e[1mThis program will not ask for confirmation beyond this point. \nIf output file already exists, it will be overwritten forcefully.\e[0m\n");
     std::cout << "-----------------------------------------------------------------\n";
 
+	std::system("cd ..");
     command = command + outputPath + "." + extension;
     std::cout << "Command: " << command << '\n';
 

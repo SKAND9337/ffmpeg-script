@@ -32,6 +32,8 @@ Similarly, streams within an input/output are referred to by their indices. For 
 ## Special case: Stripping away of streams from output
 `-vn`, `-an`, `-sn` will exclude the video, audio and subtitle streams from output respectively.
 
+---
+
 `ffmpeg -i INPUT.mkv -map 0:v -map 0:a -c:v libx264 -c:a copy OUTPUT.mp4`
 
 Input: "INPUT.mkv"
@@ -85,7 +87,8 @@ A stream specifier is a string generally appended to the option name and separat
 - `-r X`: output file is limited to X FPS.
 - `-vf "scale=W:H"`: allows custom resolution.
 - `-aspect W:H`: sets width:height aspect ratio; even W/H floats work.
-- `-display_rotation`: sets rotation value of output video; float specifying the amount in degree by which the video should be rotated anti-clockwise.
+- `-display_rotation`: sets rotation value of INPUT video; float specifying the amount in degree by which the video should be rotated anti-clockwise. USE BEFORE `-i`.
+- `-vf rotate=X`: sets rotation value of output video, in radians.
 - `-display_hflip`: horizontal flip the output video.
 - `-display_vflip`: horizontal flip the output video.
 - `-ar`: sets audio sampling frequency. 
