@@ -120,12 +120,12 @@ int main(){
     do {
         std::print("Output File (NAME-ONLY): ");
         std::getline(std::cin,outputPath);
-
+        outputPath = "~/Videos/" + outputPath;
         if (outputPath.empty()) {
             std::cout << "\e[1mPlease enter a valid file name.\e[om" << std::endl;
         }
     } while (outputPath.empty());
-    std::print("\033[31m\e[1mOutput directory will be the current directory.\e[0m\n");
+    std::print("\033[31m\e[1mOutput directory will be your Videos/ folder.\e[0m\n");
     std::cout << std::endl;
 
 
@@ -195,7 +195,6 @@ int main(){
     }
     else if (codec == "Original") {
         std::cout << "CRF is not required for the original codec." << std::endl;
-        std::cout << "-----------------------------------------------------------------\n";
     }
     else {
         std::cout << "Invalid Format. Please choose a valid format." << std::endl;
@@ -206,7 +205,6 @@ int main(){
         std::print("Enter Desired CRF Value: ");
         std::getline(std::cin,crf); 
         std::cout << std::endl;
-        std::cout << "-----------------------------------------------------------------\n";
     }
 
     // Additional Filters Logic
@@ -302,10 +300,11 @@ int main(){
         command = command + "-vf " + "rotate=" + std::to_string(rotationAngle * 0.0174532925199433) + " ";
     }
 
+    std::cout << "\n-----------------------------------------------------------------\n";
     std::print("\033[31m\e[1mThis program will not ask for confirmation beyond this point. \nIf output file already exists, it will be overwritten forcefully.\e[0m\n");
     std::cout << "-----------------------------------------------------------------\n";
 
-	std::system("cd ..");
+    
     command = command + outputPath + "." + extension;
     std::cout << "Command: " << command << '\n';
 
@@ -320,12 +319,26 @@ int main(){
         }
         // ASCII 13 is Enter on Windows, 10 is Enter on Linux/macOS
         else if (key == 13 || key == 10) {
-            std::cout << "\nContinuing..." << std::endl;
+            std::cout << "Executing..." << std::endl;
+            std::cout << "-----------------------------------------------------------------\n";
             break; // Break the loop and continue the rest of the code
         }
     }
 
     std::system(command.c_str());
 
+    std::print("Would you like to restart the script? (y/N): ");
+    std::string restart;
+    std::getline(std::cin, restart);
+    if (restart == "y" || restart == "Y") {
+        std::cout << "Restarting..." << std::endl;
+        std::system("clear");
+        main(); 
+    }
+    else {
+        std::cout << "Exiting..." << std::endl;
+        return 1;
+    }
+    
     return 0;
 }
