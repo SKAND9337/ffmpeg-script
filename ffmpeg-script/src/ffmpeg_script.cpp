@@ -108,7 +108,11 @@ void logo(){
 }
 
 int main(){
-    std::system("clear") || std::system("cls");
+    #ifdef _WIN32
+    std::system("cls");
+    #else
+    std::system("clear");
+    #endif
     logo();
 
     //Path variables for input and output files
@@ -122,7 +126,7 @@ int main(){
         std::getline(std::cin,outputPath);
         outputPath = "~/Videos/" + outputPath;
         if (outputPath.empty()) {
-            std::cout << "\e[1mPlease enter a valid file name.\e[om" << std::endl;
+            std::cout << "\e[1mPlease enter a valid file name.\e[0m" << std::endl;
         }
     } while (outputPath.empty());
     std::print("\033[31m\e[1mOutput directory will be your Videos/ folder.\e[0m\n");
@@ -315,6 +319,7 @@ int main(){
         // ASCII 27 is the ESC key
         if (key == 27) {
             std::cout << "\nQuitting..." << std::endl;
+            std::cout << "-----------------------------------------------------------------\n";
             return 0; // Exit the program
         }
         // ASCII 13 is Enter on Windows, 10 is Enter on Linux/macOS
@@ -332,11 +337,16 @@ int main(){
     std::getline(std::cin, restart);
     if (restart == "y" || restart == "Y") {
         std::cout << "Restarting..." << std::endl;
-        std::system("clear") || std::system("cls");
+        #ifdef _WIN32
+        std::system("cls");
+        #else
+        std::system("clear");
+        #endif
         main(); 
     }
     else {
         std::cout << "Exiting..." << std::endl;
+        std::cout << "-----------------------------------------------------------------\n";
         return 1;
     }
 
