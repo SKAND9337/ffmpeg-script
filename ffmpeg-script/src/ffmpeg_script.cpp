@@ -1,7 +1,31 @@
 #include <print>
 #include <iostream>
 #include <string>
+#include <limits>
 #include <array>
+// Include Windows-specific header
+#ifdef _WIN32
+#include <conio.h> 
+
+// Include Linux/macOS-specific headers
+#else
+#include <termios.h>
+#include <unistd.h>
+#include <stdio.h>
+
+// Create a custom _getch() function for POSIX systems
+int _getch() {
+    struct termios oldt, newt;
+    int ch;
+    tcgetattr(STDIN_FILENO, &oldt); // Get current terminal settings
+    newt = oldt;
+    newt.c_lflag &= ~(ICANON | ECHO); // Disable buffering and echo
+    tcsetattr(STDIN_FILENO, TCSANOW, &newt); // Apply new settings
+    ch = getchar(); // Read the character
+    tcsetattr(STDIN_FILENO, TCSANOW, &oldt); // Restore old settings
+    return ch;
+}
+#endif
 
 struct Rgb {
     int red;
@@ -86,7 +110,6 @@ void logo(){
 int main(){
     system("clear");
     logo();
-
 
     //Path variables for input and output files
     std::string inputPath, outputPath;
@@ -190,7 +213,7 @@ int main(){
     std::string confirm = "n";
     std::print("Would you like to see additional filter options? (y/N): ");
     std::cin >> confirm;
-    std::cin.ignore(); // Ignore the newline character left in the input buffer
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // Ignore the newline character left in the input buffer
     int filterChoice;
     if(confirm == "y" || confirm == "Y") {
         std::cout << "Additional Filters:\n";
@@ -205,6 +228,7 @@ int main(){
         std::print("Enter your choice: ");
 
         std::cin >> filterChoice;
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     }
     else if(confirm == "n" || confirm == "N") {
         std::cout << "No additional filters will be applied.\n";
@@ -247,18 +271,21 @@ int main(){
         std::print("Enter desired FPS: ");
         std::string fps;
         std::cin >> fps;
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         command = command + "-r " + fps + " ";
     }
     else if (filterChoice == 4) {
         std::print("Enter desired resolution (e.g., 1920x1080): ");
         std::string resolution;
         std::cin >> resolution;
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         command = command + "-vf "+ "scale=" + resolution + " ";
     }
     else if (filterChoice == 5) {
         std::print("Enter desired blur strength: ");
         std::string blurStrength;
         std::cin >> blurStrength;
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         command = command + "-vf " + "gblur=sigma=" + blurStrength + " ";
     }
     else if (filterChoice == 6) {
@@ -271,6 +298,7 @@ int main(){
         std::print("Enter rotation angle in degrees: ");
         float rotationAngle;
         std::cin >> rotationAngle;
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         command = command + "-vf " + "rotate=" + std::to_string(rotationAngle * 0.0174532925199433) + " ";
     }
 
@@ -281,7 +309,22 @@ int main(){
     command = command + outputPath + "." + extension;
     std::cout << "Command: " << command << '\n';
 
-    // std::print("Press \e[1mEnter\e[0m to continue or \e[1mCTRL+C\e[0m to cancel... \n");
+    std::print("Press \e[1mEnter\e[0m to continue or \e[1mESC\e[0m to cancel... \n");
+    while (true) {
+        int key = _getch(); // Wait for a single key press
+
+        // ASCII 27 is the ESC key
+        if (key == 27) {
+            std::cout << "\nQuitting..." << std::endl;
+            return 0; // Exit the program
+        }
+        // ASCII 13 is Enter on Windows, 10 is Enter on Linux/macOS
+        else if (key == 13 || key == 10) {
+            std::cout << "\nContinuing..." << std::endl;
+            break; // Break the loop and continue the rest of the code
+        }
+    }
+
     std::system(command.c_str());
 
     return 0;
