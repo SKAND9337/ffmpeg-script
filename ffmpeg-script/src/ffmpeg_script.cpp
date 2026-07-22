@@ -108,7 +108,7 @@ void logo(){
 }
 
 int main(){
-    system("clear");
+    std::system("clear") || std::system("cls");
     logo();
 
     //Path variables for input and output files
@@ -332,13 +332,13 @@ int main(){
     std::getline(std::cin, restart);
     if (restart == "y" || restart == "Y") {
         std::cout << "Restarting..." << std::endl;
-        std::system("clear");
+        std::system("clear") || std::system("cls");
         main(); 
     }
     else {
         std::cout << "Exiting..." << std::endl;
         return 1;
     }
-    
+
     return 0;
 }
